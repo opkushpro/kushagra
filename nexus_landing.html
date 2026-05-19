@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — The Only Address That Matters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Syne:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #7A6028;
+    --off-white: #F2EDE4;
+    --near-black: #0A0A0A;
+    --dark: #111111;
+    --dark-2: #181818;
+    --dark-3: #202020;
+    --text-muted: #888880;
+    --text-mid: #BBBBAA;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--near-black);
+    color: var(--off-white);
+    font-family: 'Syne', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s ease, opacity 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+  a:hover ~ .cursor, button:hover ~ .cursor { transform: translate(-50%, -50%) scale(2.5); }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.6rem 1.8rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--near-black); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 2rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(201,168,76,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 30% at 20% 30%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 70%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+  .hero-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+  .hero-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: 0.5rem 1.8rem;
+    margin-bottom: 2.5rem;
+    display: inline-block;
+    animation: fadeUp 1s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 12vw, 10rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    animation: fadeUp 1s ease 0.15s both;
+  }
+  .hero-title span { color: var(--gold); }
+  .hero-sub {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 2rem;
+    max-width: 500px;
+    line-height: 2;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; margin-top: 3rem;
+    animation: fadeUp 1s ease 0.45s both;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--near-black);
+    padding: 1rem 3rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--off-white);
+    padding: 1rem 3rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(242,237,228,0.25);
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover { border-color: var(--off-white); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* Section base */
+  section { padding: 8rem 4rem; }
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem; display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .divider {
+    width: 60px; height: 1px; background: var(--gold-dim); margin: 2rem 0;
+  }
+
+  /* About / Intro */
+  .about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .about-text p {
+    color: var(--text-mid);
+    line-height: 1.9;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .about-text p strong { color: var(--off-white); font-weight: 600; }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+  .stat-box {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid rgba(201,168,76,0.15);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    text-align: center;
+  }
+  .stat-box:nth-child(2n) { border-right: none; }
+  .stat-box:nth-last-child(-n+2) { border-bottom: none; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Experiences */
+  .experiences-section { background: var(--dark-2); }
+  .experiences-section .inner { max-width: 1300px; margin: 0 auto; }
+  .experiences-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 4rem;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(201,168,76,0.1);
+  }
+  .exp-card {
+    background: var(--dark-2);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+    cursor: none;
+  }
+  .exp-card:hover { background: var(--dark-3); }
+  .exp-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    height: 2px; width: 0;
+    background: var(--gold);
+    transition: width 0.4s ease;
+  }
+  .exp-card:hover::before { width: 100%; }
+  .exp-icon {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: block;
+    filter: grayscale(1);
+    transition: filter 0.3s;
+  }
+  .exp-card:hover .exp-icon { filter: none; }
+  .exp-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--off-white);
+  }
+  .exp-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+  }
+  .exp-tag {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    padding: 0.35rem 0.9rem;
+  }
+
+  /* Membership */
+  .membership-section { background: var(--near-black); }
+  .membership-section .inner { max-width: 1300px; margin: 0 auto; }
+  .tiers {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px; background: rgba(201,168,76,0.08);
+    margin-top: 4rem;
+  }
+  .tier-card {
+    background: var(--near-black);
+    padding: 3rem 2.5rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .tier-card.featured {
+    background: var(--dark-2);
+    border-top: 2px solid var(--gold);
+  }
+  .tier-badge {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    display: inline-block;
+    margin-bottom: 2rem;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+  }
+  .tier-badge.elite {
+    background: var(--gold);
+    color: var(--near-black);
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+  .tier-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+  }
+  .tier-price {
+    font-size: 0.75rem; letter-spacing: 0.2em; color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+  .tier-price strong { color: var(--gold); font-size: 1.1rem; font-family: 'Playfair Display', serif; }
+  .tier-features {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 0.85rem;
+    margin-bottom: 2.5rem;
+  }
+  .tier-features li {
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    display: flex; align-items: center; gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .tier-features li::before {
+    content: '—';
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .tier-cta {
+    display: block; width: 100%;
+    text-align: center;
+    padding: 0.9rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .tier-cta.outline {
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--text-muted);
+    background: transparent;
+  }
+  .tier-cta.outline:hover { border-color: var(--gold); color: var(--gold); }
+  .tier-cta.filled {
+    background: var(--gold);
+    color: var(--near-black);
+    border: none;
+  }
+  .tier-cta.filled:hover { background: var(--gold-light); }
+
+  /* Booking */
+  .booking-section {
+    background: var(--dark-2);
+  }
+  .booking-inner {
+    max-width: 900px; margin: 0 auto; text-align: center;
+  }
+  .booking-inner .section-title { margin-bottom: 1rem; }
+  .booking-inner p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    line-height: 1.9;
+    max-width: 550px;
+    margin: 0 auto 3rem;
+  }
+  .booking-form {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: rgba(201,168,76,0.1);
+    text-align: left;
+  }
+  .form-field {
+    background: var(--dark-2);
+    padding: 1.5rem 2rem;
+    position: relative;
+  }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    width: 100%; background: transparent;
+    border: none; outline: none;
+    color: var(--off-white);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    padding-bottom: 0.5rem;
+    transition: border-color 0.3s;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    border-bottom-color: var(--gold);
+  }
+  .form-field select option { background: var(--dark-2); color: var(--off-white); }
+  .form-field textarea { height: 80px; resize: none; }
+  .form-submit {
+    grid-column: 1 / -1;
+    background: var(--dark-2);
+    padding: 2rem;
+    text-align: center;
+  }
+  .form-submit-btn {
+    background: var(--gold);
+    color: var(--near-black);
+    padding: 1.1rem 4rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    transition: background 0.3s;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .form-submit-btn:hover { background: var(--gold-light); }
+  .form-note {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    margin-top: 1rem;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--near-black);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 4rem;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-size: 0.75rem; letter-spacing: 0.15em;
+    color: var(--text-muted); line-height: 1.8;
+  }
+  .footer-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+  .footer-col ul a {
+    font-size: 0.8rem; color: var(--text-muted); text-decoration: none;
+    transition: color 0.3s; letter-spacing: 0.05em;
+  }
+  .footer-col ul a:hover { color: var(--off-white); }
+  .footer-bottom {
+    padding: 2rem 4rem;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex; justify-content: space-between;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* Marquee */
+  .marquee-section {
+    overflow: hidden;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 1.5rem 0;
+    background: var(--dark-3);
+  }
+  .marquee-track {
+    display: flex; gap: 4rem;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold-dim); flex-shrink: 0;
+  }
+  .marquee-item span { color: var(--gold); }
+
+  /* Notification / toast */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--dark-2);
+    border: 1px solid var(--gold-dim);
+    padding: 1.2rem 2rem;
+    font-size: 0.8rem;
+    color: var(--off-white);
+    letter-spacing: 0.05em;
+    z-index: 1000;
+    transform: translateY(6rem);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast strong { color: var(--gold); display: block; margin-bottom: 0.25rem; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 2rem; }
+    .about { grid-template-columns: 1fr; gap: 3rem; }
+    .exp-grid { grid-template-columns: 1fr 1fr; }
+    .tiers { grid-template-columns: 1fr; }
+    .booking-form { grid-template-columns: 1fr; }
+    .form-field.full { grid-column: 1; }
+    footer { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 2rem; }
+    .footer-bottom { flex-direction: column; gap: 0.5rem; padding: 1.5rem 2rem; }
+  }
+  @media (max-width: 600px) {
+    .exp-grid { grid-template-columns: 1fr; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">NEXUS</a>
+  <ul class="nav-links">
+    <li><a href="#experiences">Experiences</a></li>
+    <li><a href="#membership">Membership</a></li>
+    <li><a href="#booking">Reserve</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Request Access</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <span class="hero-badge">Members Only · By Invitation</span>
+  <h1 class="hero-title">NEX<span>U</span>S</h1>
+  <p class="hero-sub">Where the elite meet, compete, and celebrate.<br>Kolkata's most exclusive destination.</p>
+  <div class="hero-btns">
+    <a href="#booking" class="btn-primary">Request Membership</a>
+    <a href="#experiences" class="btn-ghost">Explore Experiences</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Indoor Padel Courts <span>✦</span></span>
+    <span class="marquee-item">Rooftop Pool <span>✦</span></span>
+    <span class="marquee-item">Supercar Meets <span>✦</span></span>
+    <span class="marquee-item">Curated Raves <span>✦</span></span>
+    <span class="marquee-item">Sneaker Exhibitions <span>✦</span></span>
+    <span class="marquee-item">Private Cabana Café <span>✦</span></span>
+    <span class="marquee-item">Night Parties <span>✦</span></span>
+    <span class="marquee-item">Members Only <span>✦</span></span>
+    <span class="marquee-item">Indoor Padel Courts <span>✦</span></span>
+    <span class="marquee-item">Rooftop Pool <span>✦</span></span>
+    <span class="marquee-item">Supercar Meets <span>✦</span></span>
+    <span class="marquee-item">Curated Raves <span>✦</span></span>
+    <span class="marquee-item">Sneaker Exhibitions <span>✦</span></span>
+    <span class="marquee-item">Private Cabana Café <span>✦</span></span>
+    <span class="marquee-item">Night Parties <span>✦</span></span>
+    <span class="marquee-item">Members Only <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" style="background: var(--near-black);">
+  <div class="about">
+    <div class="about-text reveal">
+      <span class="section-label">The Concept</span>
+      <h2 class="section-title">Not for everyone.<br>Exactly the point.</h2>
+      <div class="divider"></div>
+      <p>NEXUS is Kolkata's most curated destination — a single address that houses everything the next generation of premium individuals demands. We don't sell tickets. We vet members.</p>
+      <p>From <strong>championship-grade indoor padel courts</strong> to a rooftop infinity pool, from underground raves to white-glove supercar showcases — NEXUS operates on a simple philosophy: <strong>only the finest people, the finest experiences.</strong></p>
+      <p>Access is granted. Never bought.</p>
+      <a href="#membership" class="btn-primary" style="margin-top: 1.5rem;">View Membership Tiers</a>
+    </div>
+    <div class="about-stats reveal reveal-delay-2">
+      <div class="stat-box">
+        <span class="stat-num">6</span>
+        <span class="stat-label">World-Class Experiences</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">500</span>
+        <span class="stat-label">Max Member Capacity</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">24/7</span>
+        <span class="stat-label">Concierge Access</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">0</span>
+        <span class="stat-label">Compromises Made</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCES -->
+<section id="experiences" class="experiences-section">
+  <div class="inner">
+    <div class="experiences-header">
+      <div class="reveal">
+        <span class="section-label">What We Offer</span>
+        <h2 class="section-title">Six Worlds.<br>One Address.</h2>
+      </div>
+      <p class="reveal reveal-delay-2" style="color: var(--text-muted); font-size: 0.85rem; max-width: 320px; line-height: 1.9; text-align: right;">Every experience is designed for those who expect nothing less than extraordinary.</p>
+    </div>
+    <div class="exp-grid">
+      <div class="exp-card reveal">
+        <span class="exp-icon">🎾</span>
+        <div class="exp-name">Padel Courts</div>
+        <p class="exp-desc">Two climate-controlled indoor courts with professional-grade flooring, coaching on demand, and member-only tournament leagues.</p>
+        <span class="exp-tag">Sport</span>
+      </div>
+      <div class="exp-card reveal reveal-delay-1">
+        <span class="exp-icon">☕</span>
+        <div class="exp-name">Cabana Café</div>
+        <p class="exp-desc">A chef-curated menu, specialty single-origin coffee, and Japanese whisky — served poolside or in the private lounge.</p>
+        <span class="exp-tag">Dining</span>
+      </div>
+      <div class="exp-card reveal reveal-delay-2">
+        <span class="exp-icon">🌊</span>
+        <div class="exp-name">Infinity Pool</div>
+        <p class="exp-desc">A rooftop pool overlooking the city skyline. Private cabanas, swim-up bar, and evening LED installations.</p>
+        <span class="exp-tag">Leisure</span>
+      </div>
+      <div class="exp-card reveal reveal-delay-1">
+        <span class="exp-icon">🎶</span>
+        <div class="exp-name">Raves & Nights</div>
+        <p class="exp-desc">Curated night events featuring underground DJs, immersive lighting rigs, and zero-tolerance guest vetting.</p>
+        <span class="exp-tag">Nightlife</span>
+      </div>
+      <div class="exp-card reveal reveal-delay-2">
+        <span class="exp-icon">👟</span>
+        <div class="exp-name">Sneaker Shows</div>
+        <p class="exp-desc">Monthly invitation-only sneaker exhibitions with rare drops, collector showcases, and brand activations.</p>
+        <span class="exp-tag">Culture</span>
+      </div>
+      <div class="exp-card reveal reveal-delay-3">
+        <span class="exp-icon">🚗</span>
+        <div class="exp-name">Supercar Meets</div>
+        <p class="exp-desc">Exclusive supercar gatherings for owners and enthusiasts. Private access to a secured showcase zone and valet storage.</p>
+        <span class="exp-tag">Automotive</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBERSHIP -->
+<section id="membership" class="membership-section">
+  <div class="inner">
+    <div class="reveal" style="text-align: center; margin-bottom: 0;">
+      <span class="section-label">Access Tiers</span>
+      <h2 class="section-title">Choose Your Level</h2>
+      <div class="divider" style="margin: 1.5rem auto;"></div>
+      <p style="color: var(--text-muted); font-size: 0.85rem; max-width: 480px; margin: 0 auto; line-height: 1.9;">All members are vetted. Not all access is equal. Select the tier that matches your ambition.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier-card reveal">
+        <span class="tier-badge">Entry</span>
+        <div class="tier-name">Core</div>
+        <div class="tier-price">From <strong>₹15,000</strong> / month</div>
+        <ul class="tier-features">
+          <li>Padel court bookings (6 hrs/month)</li>
+          <li>Café & lounge access</li>
+          <li>Pool access (weekdays)</li>
+          <li>Event pre-sale access</li>
+          <li>1 guest pass per month</li>
+        </ul>
+        <a href="#booking" class="tier-cta outline">Apply Now</a>
+      </div>
+      <div class="tier-card featured reveal reveal-delay-2">
+        <span class="tier-badge elite">Black</span>
+        <div class="tier-name">Prestige</div>
+        <div class="tier-price">From <strong>₹35,000</strong> / month</div>
+        <ul class="tier-features">
+          <li>Unlimited padel court access</li>
+          <li>Full pool & cabana privileges</li>
+          <li>Priority event reservations</li>
+          <li>Sneaker show invitations</li>
+          <li>Supercar meet access</li>
+          <li>3 guest passes per month</li>
+          <li>Dedicated concierge</li>
+        </ul>
+        <a href="#booking" class="tier-cta filled">Apply Now</a>
+      </div>
+      <div class="tier-card reveal reveal-delay-3">
+        <span class="tier-badge">Invite Only</span>
+        <div class="tier-name">Obsidian</div>
+        <div class="tier-price">From <strong>₹80,000</strong> / month</div>
+        <ul class="tier-features">
+          <li>Everything in Prestige</li>
+          <li>Private suite access</li>
+          <li>Custom event hosting</li>
+          <li>Unlimited guest passes</li>
+          <li>VIP rave box / floor access</li>
+          <li>Founding member privileges</li>
+          <li>Direct line to ownership</li>
+        </ul>
+        <a href="#booking" class="tier-cta outline">Request Invite</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking" class="booking-section">
+  <div class="booking-inner reveal">
+    <span class="section-label">Reserve Your Spot</span>
+    <h2 class="section-title">Request Access</h2>
+    <p>Complete the form below. Our team reviews all applications personally. Approved members receive a welcome pack within 48 hours.</p>
+    <div class="booking-form">
+      <div class="form-field">
+        <label>Full Name</label>
+        <input type="text" placeholder="Your name">
+      </div>
+      <div class="form-field">
+        <label>Mobile Number</label>
+        <input type="tel" placeholder="+91 00000 00000">
+      </div>
+      <div class="form-field">
+        <label>Email Address</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-field">
+        <label>Membership Tier</label>
+        <select>
+          <option value="">Select a tier</option>
+          <option>Core — ₹15,000/month</option>
+          <option>Prestige Black — ₹35,000/month</option>
+          <option>Obsidian — ₹80,000/month (Invite Only)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Primary Interest</label>
+        <select>
+          <option value="">What excites you most?</option>
+          <option>Padel Courts</option>
+          <option>Rooftop Pool</option>
+          <option>Raves & Nightlife</option>
+          <option>Sneaker Shows</option>
+          <option>Supercar Meets</option>
+          <option>All of the above</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Referred By</label>
+        <input type="text" placeholder="Member name or code (if any)">
+      </div>
+      <div class="form-field full">
+        <label>Tell Us About Yourself</label>
+        <textarea placeholder="What do you do, and why should you be a NEXUS member?"></textarea>
+      </div>
+      <div class="form-submit">
+        <button class="form-submit-btn" onclick="handleSubmit()">Submit Application</button>
+        <p class="form-note">All applications are reviewed within 48 hours · No commitments until approved</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div>
+    <div class="footer-logo">NEXUS</div>
+    <p class="footer-tagline">Kolkata's most exclusive<br>members-only destination.<br><br>By invitation, or application.<br>Never by accident.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigation</h4>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#experiences">Experiences</a></li>
+      <li><a href="#membership">Membership</a></li>
+      <li><a href="#booking">Book a Visit</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Contact</h4>
+    <ul>
+      <li><a href="mailto:access@nexuskolkata.in">access@nexuskolkata.in</a></li>
+      <li><a href="tel:+919000000000">+91 90000 00000</a></li>
+      <li><a href="#">@nexuskolkata</a></li>
+      <li><a href="#">Park Street, Kolkata</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 NEXUS Kolkata. All rights reserved.</span>
+  <span>Members Only · Premium Access · Zero Compromise</span>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <strong>Application Received</strong>
+  Our team will contact you within 48 hours.
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Form submit
+  function handleSubmit() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>
